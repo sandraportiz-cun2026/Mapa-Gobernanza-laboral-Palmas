@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa de Gobernanza Laboral | Palmas del Magdalena Medio S.A.S.</title>
+<style>
+:root{--navy:#18394b;--green:#26734d;--teal:#287d80;--gold:#c58d2c;--red:#a94e43;--ink:#263943;--muted:#5b6b72;--paper:#f4f7f5}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--paper)}
+header{background:var(--navy);color:white;padding:18px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 3px 12px #102b3a30}
+h1{font-size:clamp(19px,2.2vw,28px);margin:0 0 5px;letter-spacing:.3px}header p{margin:0;color:#d9e9e2;font-size:14px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}.controls button{border:1px solid #ffffff60;background:#ffffff16;color:white;padding:9px 12px;border-radius:10px;font-weight:700;cursor:pointer}.controls button:hover{background:#ffffff30}
+main{padding:18px;max-width:1500px;margin:auto}
+.intro{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin:0 2px 14px}
+.intro strong{color:var(--green)}.hint{font-size:12px;color:var(--muted)}
+.board{position:relative;overflow:hidden;height:min(72vh,820px);min-height:620px;border:1px solid #d5e0da;border-radius:18px;background-color:#f9fbfa;background-image:radial-gradient(#cbd8d1 1.1px,transparent 1.1px);background-size:22px 22px;box-shadow:0 8px 28px #1a3a3010;touch-action:none;cursor:grab}
+.board.dragging{cursor:grabbing}
+.world{position:absolute;left:0;top:0;width:1280px;height:880px;transform-origin:top left}
+.level{position:absolute;left:30px;width:1220px;border:1.5px dashed #b8cbc1;border-radius:20px;background:#ffffff60}
+.level span{position:absolute;top:10px;left:18px;font-size:12px;font-weight:800;letter-spacing:1px;color:#587268}
+.l1{top:25px;height:185px;background:#eaf2f6a8;border-color:#b7d0df}.l2{top:245px;height:365px;background:#edf5eea8;border-color:#bfd7c3}.l3{top:635px;height:190px;background:#fbf4e6a8;border-color:#e6d2a7}
+.card{position:absolute;width:320px;min-height:126px;border-radius:18px;padding:14px 16px;background:white;border:2px solid;box-shadow:0 6px 15px #1c3b3218;cursor:pointer;text-align:center;transition:.18s}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 22px #1c3b3226}.card.selected{outline:4px solid #3b82f6;outline-offset:2px}
+.card .icon{font-size:27px;margin-bottom:5px}.card h2{font-size:16px;line-height:1.2;margin:3px 0 7px;color:var(--navy)}.card p{font-size:12px;line-height:1.35;margin:0;color:var(--muted)}
+.blue{background:#eaf2f8;border-color:#8eb3c9}.green{background:#eaf4ec;border-color:#8ab99a}.gold{background:#fcf4e5;border-color:#d7b56e}.purple{background:#eeeffb;border-color:#9da4d4}.orange{background:#fff0e3;border-color:#d9a16d}
+#mintrab{left:90px;top:65px}#secretaria{left:870px;top:65px}
+#arl{left:90px;top:295px}#empresa{left:480px;top:285px;width:320px;min-height:150px;border-width:3px;background:#e2f0e6;border-color:var(--green)}
+#contratistas{left:90px;top:490px}#trabajadores{left:480px;top:490px}#gremio{left:870px;top:490px}
+#empresa h2{font-size:18px}#empresa .badge{display:inline-block;background:var(--green);color:white;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:800;margin-bottom:6px}
+svg.links{position:absolute;inset:0;width:1280px;height:880px;pointer-events:none;overflow:visible}
+.link{stroke:#64877a;stroke-width:3;fill:none;marker-end:url(#arrow)}.link.dashed{stroke-dasharray:7 6}.linklabel{font-size:12px;fill:#536b62;font-weight:700}
+.gap{position:absolute;left:55px;top:690px;width:1170px;min-height:105px;border:2px solid var(--red);border-radius:17px;background:#faeae7;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px 24px;box-shadow:0 5px 18px #a94e4318}
+.gap h3{margin:0 0 6px;color:var(--red);font-size:18px}.gap p{margin:0;font-size:14px;line-height:1.4}
+.gap.off{opacity:.12;filter:grayscale(1)}
+.footnote{position:absolute;left:70px;top:815px;width:1140px;text-align:center;font-size:11px;color:#56676e}
+.drawer{position:absolute;right:18px;top:18px;width:min(360px,calc(100% - 36px));z-index:5;background:#fff;border:1px solid #d4dfda;border-radius:16px;padding:17px;box-shadow:0 12px 30px #18394b25;display:none;max-height:calc(100% - 36px);overflow:auto}
+.drawer.show{display:block}.drawer h3{margin:0 30px 12px 0;color:var(--navy);font-size:18px}.drawer .close{position:absolute;right:12px;top:10px;border:0;background:#eef3f0;border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer h4{margin:12px 0 4px;color:var(--green);font-size:12px;text-transform:uppercase;letter-spacing:.5px}.drawer p{margin:0;font-size:13px;line-height:1.45}
+.legend{display:none;background:white;border:1px solid #d4dfda;border-radius:12px;padding:12px 15px;margin-top:12px;font-size:12px;line-height:1.5}.legend.show{display:block}
+.legend b{color:var(--navy)}
+.bottom-note{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 4px}
+@media(max-width:700px){main{padding:10px}.board{height:70vh;min-height:540px}header{padding:15px}.controls button{font-size:11px;padding:8px}}
+@media print{header .controls,.intro .hint{display:none}.board{height:900px;overflow:visible}.drawer{display:none!important}body{background:white}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Mapa de gobernanza laboral territorial</h1><p>PALMAS DEL MAGDALENA MEDIO S.A.S. · Fase 2 – Evaluar · Literal (a)</p></div>
+ <div class="controls">
+  <button id="gapBtn">Resaltar vacío de gobernanza</button>
+  <button id="legendBtn">Convenciones</button>
+  <button id="minus">−</button><button id="plus">＋</button><button id="center">Centrar</button>
+ </div>
+</header>
+<main>
+ <div class="intro"><div><strong>Selecciona cada actor</strong> para consultar su rol, interés y margen de acción.</div><div class="hint">Arrastra el lienzo · Usa la rueda o los botones para acercar/alejar · Haz clic en una tarjeta</div></div>
+ <section class="board" id="board" aria-label="Pizarra interactiva del mapa de gobernanza">
+  <div class="world" id="world">
+   <div class="level l1"><span>NIVEL INSTITUCIONAL Y DE CONTROL</span></div>
+   <div class="level l2"><span>NIVEL EMPRESARIAL, DE APOYO Y ARTICULACIÓN</span></div>
+   <div class="level l3"><span>NIVEL DE CONTRATACIÓN, PARTICIPACIÓN Y REPRESENTACIÓN</span></div>
+   <svg class="links" viewBox="0 0 1280 880">
+    <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64877a"/></marker></defs>
+    <path class="link" d="M250 190 L250 295"/><text class="linklabel" x="265" y="248">Inspección y control</text>
+    <path class="link dashed" d="M1030 190 C1030 245 830 240 800 310"/><text class="linklabel" x="875" y="232">Información y articulación*</text>
+    <path class="link" d="M410 360 L480 355"/><text class="linklabel" x="405" y="340">Asesoría</text>
+    <path class="link" d="M800 355 L870 360"/><text class="linklabel" x="815" y="340">Coordinación</text>
+    <path class="link" d="M250 421 L250 490"/><text class="linklabel" x="265" y="463">Gestión de vinculación</text>
+    <path class="link" d="M640 435 L640 490"/><text class="linklabel" x="655" y="466">Participación y reporte</text>
+    <path class="link dashed" d="M800 410 C850 450 900 455 1030 490"/><text class="linklabel" x="850" y="450">Cooperación sectorial*</text>
+    <path class="link dashed" d="M410 550 L480 550"/><text class="linklabel" x="413" y="535">Coordinación preventiva</text>
+   </svg>
+
+   <article class="card blue" id="mintrab" data-actor="mintrab"><div class="icon">⚖️</div><h2>MINISTERIO DEL TRABAJO</h2><p>Inspección, vigilancia y control</p></article>
+   <article class="card blue" id="secretaria" data-actor="secretaria"><div class="icon">✚</div><h2>SECRETARÍA DE SALUD MUNICIPAL</h2><p>Vigilancia de salud pública e información territorial</p></article>
+   <article class="card green" id="arl" data-actor="arl"><div class="icon">🛡️</div><h2>ADMINISTRADORAS DE RIESGOS LABORALES (ARL)</h2><p>Asesoría técnica y acompañamiento preventivo</p></article>
+   <article class="card purple" id="empresa" data-actor="empresa"><div class="badge">NODO CENTRAL</div><div class="icon">🌴</div><h2>PALMAS DEL MAGDALENA MEDIO S.A.S.</h2><p>Centro de coordinación de la gestión preventiva y del SG-SST</p></article>
+   <article class="card orange" id="contratistas" data-actor="contratistas"><div class="icon">📋</div><h2>CONTRATISTAS DE INTERMEDIACIÓN</h2><p>Vinculación y gestión del personal de campo</p></article>
+   <article class="card gold" id="trabajadores" data-actor="trabajadores"><div class="icon">👥</div><h2>TRABAJADORES Y SUS ORGANIZACIONES</h2><p>Participación, representación y reporte de necesidades</p></article>
+   <article class="card green" id="gremio" data-actor="gremio"><div class="icon">🌱</div><h2>GREMIO DEL SECTOR PALMERO</h2><p>Intercambio sectorial y promoción de buenas prácticas</p></article>
+
+   <div class="gap" id="gapBox"><div><h3>VACÍO DE GOBERNANZA</h3><p>Falta de articulación, seguimiento y continuidad entre empresa, contratistas, ARL, trabajadores y autoridades territoriales. La protección del personal tercerizado y temporal no cuenta con seguimiento integral.</p></div></div>
+   <div class="footnote">* Relaciones de articulación o cooperación propuestas para el análisis; el caso no confirma que estén actualmente operativas.</div>
+  </div>
+  <aside class="drawer" id="drawer"><button class="close" id="close">Cerrar ✕</button><h3 id="dtitle"></h3>
+   <h4>Rol</h4><p id="drole"></p><h4>Interés</h4><p id="dinterest"></p><h4>Margen de acción</h4><p id="dmargin"></p><h4>Relación / observación del caso</h4><p id="drel"></p>
+  </aside>
+ </section>
+ <section class="legend" id="legend"><b>Convenciones:</b> tarjetas azules: autoridades; verde: apoyo técnico y articulación; morado: empresa como nodo central; naranja: contratistas; dorado: trabajadores y gremio. Las flechas continuas representan relaciones funcionales descritas o necesarias para la gestión; las discontinuas indican articulaciones potenciales que deben verificarse. El mapa no supone subordinación ni asigna responsabilidades legales equivalentes.</section>
+ <p class="bottom-note"><b>Criterio de lectura:</b> el caso no identifica organizaciones de trabajadores activas ni confirma la participación del gremio. Se incluyen porque el enunciado los solicita, dejando su participación efectiva como aspecto por verificar. Las relaciones marcadas con línea discontinua son propuestas de articulación, no hechos acreditados del caso.</p>
+</main>
+<script>
+const data={
+ mintrab:{title:"Ministerio del Trabajo",role:"Ejercer inspección, vigilancia y control sobre las condiciones laborales y el cumplimiento de las disposiciones aplicables.",interest:"Verificar las condiciones de trabajo y la protección de la población trabajadora, especialmente ante la campaña sectorial anunciada en el Magdalena Medio.",margin:"Realizar actuaciones de inspección y requerir información o evidencias dentro de sus competencias.",rel:"El caso informa que anunció una campaña de inspección sectorial sobre intermediación laboral y condiciones de trabajo en palma."},
+ secretaria:{title:"Secretaría de Salud municipal",role:"Desarrollar vigilancia de salud pública y aportar información territorial relevante para la prevención.",interest:"Identificar y atender tendencias de salud en la población trabajadora del corregimiento.",margin:"Generar y comunicar información de salud pública y promover articulación territorial dentro de sus competencias.",rel:"Reportó aumento de consultas por deshidratación y alteración de función renal. La empresa no fue convocada ni solicitó información. La relación directa con la empresa debe fortalecerse."},
+ arl:{title:"Administradoras de Riesgos Laborales (ARL)",role:"Brindar asesoría y acompañamiento técnico en prevención de riesgos laborales, de acuerdo con sus competencias.",interest:"Apoyar la gestión preventiva y el seguimiento de los riesgos y condiciones de salud de la población afiliada.",margin:"Asesorar, acompañar y apoyar acciones de prevención; facilitar coordinación de información pertinente entre las ARL cuando corresponda.",rel:"El caso señala historias clínicas ocupacionales fragmentadas entre tres ARL para trabajadores de campo. No se describe un mecanismo de coordinación entre ellas."},
+ empresa:{title:"Palmas del Magdalena Medio S.A.S.",role:"Actuar como centro de coordinación de la gestión preventiva y del SG-SST en sus procesos y relaciones de trabajo.",interest:"Proteger la salud y seguridad de quienes desarrollan actividades para la operación y contar con información válida para tomar decisiones.",margin:"Fortalecer la coordinación preventiva con contratistas y ARL; mejorar seguimiento de afiliación y aportes, cobertura del SG-SST, gestión del cambio, vigilancia de la salud y participación.",rel:"El SG-SST documentado cubre a 185 trabajadores directos; existen brechas de seguimiento del personal de campo y temporal. La tasa de accidentalidad se calcula sobre nómina directa."},
+ contratistas:{title:"Contratistas de intermediación",role:"Gestionar la vinculación y las condiciones de contratación del personal de campo que suministran durante los picos de actividad.",interest:"Cumplir sus compromisos contractuales y gestionar la vinculación y protección de las personas contratadas.",margin:"Aportar soportes de afiliación y pago, coordinar acciones preventivas y suministrar información necesaria dentro de sus obligaciones.",rel:"El caso indica que entregan planillas de afiliación, pero la empresa no verifica el pago efectivo; el 28 % de registros del último pico no tenía aporte acreditado."},
+ trabajadores:{title:"Trabajadores y sus organizaciones",role:"Participar en la gestión preventiva, comunicar peligros y necesidades y, cuando existan, ejercer representación laboral.",interest:"Contar con condiciones de trabajo seguras, protección de la salud, información, formación y canales efectivos de participación.",margin:"Reportar condiciones inseguras y necesidades; participar en espacios y mecanismos de consulta y representación disponibles.",rel:"El caso no precisa si existen organizaciones de trabajadores activas ni describe su participación efectiva. Por ello, su actividad debe verificarse, no darse por confirmada."},
+ gremio:{title:"Gremio del sector palmero",role:"Puede promover intercambio sectorial y difusión de buenas prácticas en el sector.",interest:"Impulsar mejoras y referentes compartidos para la actividad palmera.",margin:"Facilitar espacios de cooperación, orientación y difusión de prácticas preventivas, si participa en el proceso.",rel:"El enunciado solicita incluirlo como actor, pero el caso no confirma su participación en la situación descrita. Se presenta como actor potencial cuya intervención debe verificarse."}
+};
+const board=document.getElementById('board'),world=document.getElementById('world');let scale=.72,x=0,y=0,drag=false,sx=0,sy=0;
+function fit(){let r=board.getBoundingClientRect();scale=Math.min((r.width-30)/1280,(r.height-25)/880,.9);x=(r.width-1280*scale)/2;y=12;transform()}
+function transform(){world.style.transform=`translate(${x}px,${y}px) scale(${scale})`}
+function zoom(v){let r=board.getBoundingClientRect(),cx=r.width/2,cy=r.height/2,wx=(cx-x)/scale,wy=(cy-y)/scale;scale=Math.max(.35,Math.min(1.5,v));x=cx-wx*scale;y=cy-wy*scale;transform()}
+board.addEventListener('pointerdown',e=>{if(e.target.closest('.card,.drawer,button'))return;drag=true;sx=e.clientX-x;sy=e.clientY-y;board.classList.add('dragging');board.setPointerCapture(e.pointerId)});
+board.addEventListener('pointermove',e=>{if(!drag)return;x=e.clientX-sx;y=e.clientY-sy;transform()});
+board.addEventListener('pointerup',()=>{drag=false;board.classList.remove('dragging')});
+board.addEventListener('wheel',e=>{e.preventDefault();zoom(scale+(e.deltaY<0?.06:-.06))},{passive:false});
+document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('.card').forEach(n=>n.classList.remove('selected'));c.classList.add('selected');let a=data[c.dataset.actor];document.getElementById('dtitle').textContent=a.title;document.getElementById('drole').textContent=a.role;document.getElementById('dinterest').textContent=a.interest;document.getElementById('dmargin').textContent=a.margin;document.getElementById('drel').textContent=a.rel;document.getElementById('drawer').classList.add('show')}));
+document.getElementById('close').onclick=()=>{document.getElementById('drawer').classList.remove('show');document.querySelectorAll('.card').forEach(n=>n.classList.remove('selected'))};
+document.getElementById('gapBtn').onclick=()=>document.getElementById('gapBox').classList.toggle('off');
+document.getElementById('legendBtn').onclick=()=>document.getElementById('legend').classList.toggle('show');
+document.getElementById('plus').onclick=()=>zoom(scale+.12);document.getElementById('minus').onclick=()=>zoom(scale-.12);document.getElementById('center').onclick=fit;
+window.addEventListener('resize',fit);fit();
+</script>
+</body></html>
